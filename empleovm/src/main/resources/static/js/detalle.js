@@ -51,7 +51,7 @@ async function abrirDetalle(id) {
 async function inicializarMapaGratuito(direccion) {
     if (map) { map.remove(); map = null; }
     try {
-        const query = encodeURIComponent(`${direccion}, Villa Maria, Cordoba, Argentina`);
+        const query = encodeURIComponent(`${direccion}, Noetinger, Cordoba, Argentina`);
         const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
         const geoData = await geoRes.json();
         let pos = geoData.length > 0 ? [geoData[0].lat, geoData[0].lon] : [-32.4103, -63.2402];

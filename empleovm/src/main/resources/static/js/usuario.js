@@ -109,7 +109,7 @@ function renderizarCards(lista) {
                 <div class="card-empresa">${e.empresa || 'Empresa'}</div>
                 <div class="card-titulo">${e.titulo}</div>
                 <div class="card-meta">
-                    <span><i data-lucide="map-pin"></i>${e.ubicacion || 'Villa María'}</span>
+                    <span><i data-lucide="map-pin"></i>${e.ubicacion || 'Noetinger'}</span>
                 </div>
                 <div class="sueldo-tag">${sueldo}</div>
                 <button class="btn-ver">Ver detalles →</button>
@@ -181,7 +181,7 @@ async function iniciarMapa(direccion) {
     mapaEl.innerHTML = '';
 
     try {
-        const q = encodeURIComponent(`${direccion}, Villa Maria, Cordoba, Argentina`);
+        const q = encodeURIComponent(`${direccion}, Noetinger, Cordoba, Argentina`);
         const geo = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}`);
         const data = await geo.json();
         const pos = data.length
@@ -395,7 +395,7 @@ async function abrirFavoritos() {
             <div class="favorito-card">
                 <div style="flex:1">
                     <div class="favorito-titulo">${e.titulo}</div>
-                    <div class="favorito-empresa">${e.empresa || '—'} · ${e.ubicacion || 'Villa María'}</div>
+                    <div class="favorito-empresa">${e.empresa || '—'} · ${e.ubicacion || 'Noetinger'}</div>
                     <div class="favorito-sueldo">${sueldo}</div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
