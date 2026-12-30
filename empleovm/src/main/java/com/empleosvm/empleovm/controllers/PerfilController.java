@@ -3,6 +3,7 @@ package com.empleosvm.empleovm.controllers;
 import com.empleosvm.empleovm.dto.response.UsuarioResponseDTO;
 import com.empleosvm.empleovm.mapper.UsuarioMapper;
 import com.empleosvm.empleovm.model.entity.Usuario;
+import com.empleosvm.empleovm.security.Permisos;
 import com.empleosvm.empleovm.repository.UsuarioRepository;
 import com.empleosvm.empleovm.service.CloudinaryService;
 import lombok.extern.slf4j.Slf4j;
@@ -24,20 +25,24 @@ public class PerfilController {
     private final UsuarioMapper usuarioMapper;
     private final PasswordEncoder passwordEncoder;
     private final CloudinaryService cloudinaryService;
+    private final Permisos permisos;
 
     public PerfilController(UsuarioRepository usuarioRepository,
             UsuarioMapper usuarioMapper,
             PasswordEncoder passwordEncoder,
-            CloudinaryService cloudinaryService) {
+            CloudinaryService cloudinaryService,
+            Permisos permisos) {
         this.usuarioRepository = usuarioRepository;
         this.usuarioMapper = usuarioMapper;
         this.passwordEncoder = passwordEncoder;
         this.cloudinaryService = cloudinaryService;
+        this.permisos = permisos;
     }
 
     // ─── GET: obtener perfil completo ─────────────────────────────────────────
     @GetMapping("/{id}")
     public ResponseEntity<?> obtenerPerfil(@PathVariable Long id) {
+        permisos.exigirUsuario(id);
         return usuarioRepository.findById(id)
                 .map(u -> ResponseEntity.ok(usuarioMapper.toResponseDTO(u)))
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -49,6 +54,7 @@ public class PerfilController {
     public ResponseEntity<?> actualizarDatos(
             @PathVariable Long id,
             @RequestBody Map<String, String> datos) {
+        permisos.exigirUsuario(id);
 
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado."));
@@ -87,6 +93,7 @@ public class PerfilController {
     public ResponseEntity<?> subirFoto(
             @PathVariable Long id,
             @RequestParam("foto") MultipartFile foto) {
+        permisos.exigirUsuario(id);
 
         if (foto == null || foto.isEmpty())
             return ResponseEntity.badRequest()
@@ -131,6 +138,7 @@ public class PerfilController {
     public ResponseEntity<?> cambiarPassword(
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {
+        permisos.exigirUsuario(id);
 
         String actual = body.get("passwordActual");
         String nueva = body.get("passwordNueva");

@@ -29,7 +29,10 @@
             </button>
         </div>
         <div class="nav-actions" id="navUser" style="display:none">
-            <button class="btn-nav accent" onclick="abrirMisPostulaciones()">
+            <button class="btn-nav accent" onclick="window.location.href='pantallaAdmin.html'">
+                <i data-lucide="megaphone" style="width:15px"></i> Publicar aviso
+            </button>
+            <button class="btn-nav" onclick="abrirMisPostulaciones()">
                 <i data-lucide="send" style="width:15px"></i> Mis Postulaciones
             </button>
             <button class="btn-nav" onclick="abrirFavoritos()">
@@ -50,7 +53,7 @@
     <header class="hero">
         <div class="hero-content">
             <h1>Encontrá tu próximo<br><span>desafío profesional</span></h1>
-            <p>Las mejores vacantes en Noetinger y zona, en un solo lugar.</p>
+            <p>Trabajo y servicios en Noetinger y zona, en un solo lugar.</p>
             <div class="search-wrap">
                 <input type="text" id="busqueda" placeholder="¿Qué trabajo buscás? Ej: Mozo, Cajero...">
                 <button class="btn-search" onclick="buscar()">Buscar</button>
@@ -61,6 +64,14 @@
     <!-- Filtros avanzados -->
     <div class="filtros-bar">
         <div class="filtros-card">
+            <div>
+                <label for="filtroTipo">Tipo de aviso</label>
+                <select id="filtroTipo" onchange="buscar()">
+                    <option value="">Todos</option>
+                    <option value="CONTRATA">Buscan personal</option>
+                    <option value="OFRECE">Se ofrecen</option>
+                </select>
+            </div>
             <div>
                 <label>Ubicación</label>
                 <input type="text" id="filtroUbicacion" placeholder="Ej: Centro, Belgrano">
@@ -83,7 +94,7 @@
     <!-- Grid de ofertas -->
     <main class="main">
         <div class="section-title">
-            Ofertas disponibles
+            Avisos disponibles
             <span class="count-badge" id="countBadge">cargando...</span>
         </div>
         <div id="resultados" class="ofertas-grid">
@@ -107,8 +118,12 @@
                             id="modalUbicacion">—</span></p>
                 </div>
                 <div class="modal-sueldo" id="modalSueldo">$—</div>
-                <div class="modal-section-title">Descripción del puesto</div>
+                <div class="modal-section-title">Descripción</div>
                 <div class="modal-descripcion" id="modalDescripcion"></div>
+                <div id="modalContacto" style="display:none">
+                    <div class="modal-section-title">Contacto</div>
+                    <div class="modal-descripcion" id="modalContactoTexto"></div>
+                </div>
                 <div class="modal-section-title">Ubicación en el mapa</div>
                 <div id="modalMapa"></div>
                 <div class="postulacion-box">

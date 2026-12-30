@@ -3,6 +3,7 @@ package com.empleosvm.empleovm.controllers;
 import com.empleosvm.empleovm.dto.request.EmpleoRequestDTO;
 import com.empleosvm.empleovm.dto.response.EmpleoResponseDTO;
 import com.empleosvm.empleovm.model.entity.Empleo;
+import com.empleosvm.empleovm.security.Permisos;
 import com.empleosvm.empleovm.repository.EmpleoRepository;
 import com.empleosvm.empleovm.service.CloudinaryService;
 import com.empleosvm.empleovm.service.interfaces.IEmpleoService;
@@ -26,12 +27,15 @@ public class EmpleoController {
     private final EmpleoRepository empleoRepository;
     private final IEmpleoService empleoService;
     private final CloudinaryService cloudinaryService;
+    private final Permisos permisos;
 
     public EmpleoController(EmpleoRepository empleoRepository, IEmpleoService empleoService,
-            CloudinaryService cloudinaryService) {
+            CloudinaryService cloudinaryService,
+            Permisos permisos) {
         this.empleoRepository = empleoRepository;
         this.empleoService = empleoService;
         this.cloudinaryService = cloudinaryService;
+        this.permisos = permisos;
     }
 
     // ─── 1. Listar todos (con auto-pausa por vencimiento) ────────────────────
@@ -95,15 +99,18 @@ public class EmpleoController {
             @RequestParam("ubicacion") String ubicacion,
             @RequestParam("empresa") String empresa,
             @RequestParam("idUsuario") Long idUsuario,
-            @RequestParam("sueldo") Double sueldo,
+            @RequestParam(value = "sueldo", required = false) Double sueldo,
+            @RequestParam(value = "tipoAviso", defaultValue = "CONTRATA") Empleo.TipoAviso tipoAviso,
+            @RequestParam(value = "contacto", required = false) String contacto,
             @RequestParam(value = "fechaVencimiento", required = false) String fechaVencimientoStr,
             @RequestParam(value = "archivo", required = false) MultipartFile archivo) {
+        permisos.exigirUsuario(idUsuario);
 
         if (titulo == null || titulo.isBlank())
             return ResponseEntity.badRequest().body(Map.of("error", "El título es obligatorio."));
         if (descripcion == null || descripcion.isBlank())
             return ResponseEntity.badRequest().body(Map.of("error", "La descripción es obligatoria."));
-        if (sueldo == null || sueldo <= 0)
+        if (sueldo != null && sueldo <= 0)
             return ResponseEntity.badRequest().body(Map.of("error", "El sueldo debe ser mayor a 0."));
 
         try {
@@ -130,6 +137,8 @@ public class EmpleoController {
             dto.setEmpresa(empresa.trim());
             dto.setIdUsuario(idUsuario);
             dto.setSueldo(sueldo);
+            dto.setTipoAviso(tipoAviso);
+            dto.setContacto(contacto);
             dto.setImagenUrl(imagenUrl);
 
             if (fechaVencimientoStr != null && !fechaVencimientoStr.isBlank()) {
@@ -155,6 +164,7 @@ public class EmpleoController {
     // ─── 5. Publicar sin foto (JSON) ──────────────────────────────────────────
     @PostMapping
     public ResponseEntity<EmpleoResponseDTO> publicar(@RequestBody EmpleoRequestDTO dto) {
+        permisos.exigirUsuario(dto.getIdUsuario());
         return new ResponseEntity<>(empleoService.publicarEmpleo(dto), HttpStatus.CREATED);
     }
 
@@ -163,6 +173,7 @@ public class EmpleoController {
     public ResponseEntity<?> editarEmpleo(
             @PathVariable Long id,
             @RequestBody Map<String, Object> body) {
+        exigirDueno(id);
         try {
             Empleo empleo = empleoRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("No existe el empleo con ID: " + id));
@@ -182,7 +193,16 @@ public class EmpleoController {
             if (body.containsKey("ubicacion")) {
                 empleo.setUbicacion(body.get("ubicacion").toString().trim());
             }
-            if (body.containsKey("sueldo")) {
+            if (body.containsKey("contacto")) {
+                Object c = body.get("contacto");
+                String contacto = c == null ? "" : c.toString().trim();
+                if (contacto.isBlank() && empleo.getTipoAviso() == Empleo.TipoAviso.OFRECE)
+                    return ResponseEntity.badRequest().body(Map.of("error", "Dejá un teléfono o email de contacto."));
+                empleo.setContacto(contacto.isBlank() ? null : contacto);
+            }
+            if (body.containsKey("sueldo") && body.get("sueldo") == null) {
+                empleo.setSueldo(null);
+            } else if (body.containsKey("sueldo")) {
                 try {
                     double s = Double.parseDouble(body.get("sueldo").toString());
                     if (s <= 0)
@@ -245,6 +265,7 @@ public class EmpleoController {
     // ─── 8. Eliminar ──────────────────────────────────────────────────────────
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminar(@PathVariable Long id) {
+        exigirDueno(id);
         try {
             empleoService.eliminar(id);
             return ResponseEntity.ok(Map.of("mensaje", "Empleo eliminado correctamente."));
@@ -257,6 +278,7 @@ public class EmpleoController {
     // ─── 9. Eliminar múltiples por IDs (batch) ─────────────────────────────────
     @DeleteMapping("/batch")
     public ResponseEntity<?> eliminarBatch(@RequestBody List<Long> ids) {
+        ids.forEach(this::exigirDueno);
         try {
             List<Long> eliminados = new java.util.ArrayList<>();
             List<Long> noEncontrados = new java.util.ArrayList<>();
@@ -281,6 +303,7 @@ public class EmpleoController {
     // ─── 10. Cambiar estado activo/pausado ─────────────────────────────────────
     @PatchMapping("/{id}/cambiar-estado")
     public ResponseEntity<?> cambiarEstado(@PathVariable Long id) {
+        exigirDueno(id);
         try {
             Empleo e = empleoRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("No existe el empleo con ID: " + id));
@@ -307,6 +330,10 @@ public class EmpleoController {
             }
         } catch (Exception ignored) {
         }
+    }
+
+    private void exigirDueno(Long idEmpleo) {
+        empleoRepository.findById(idEmpleo).ifPresent(e -> permisos.exigirDueno(e.getUsuario()));
     }
 
     private String validarMagicBytesImagen(MultipartFile archivo) {

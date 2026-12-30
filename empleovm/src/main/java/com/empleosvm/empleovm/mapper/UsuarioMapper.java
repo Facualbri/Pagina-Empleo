@@ -19,7 +19,9 @@ public class UsuarioMapper {
 
         if (dto.getTipo() != null && !dto.getTipo().isBlank()) {
             try {
-                usuario.setTipo(Usuario.Rol.valueOf(dto.getTipo().toUpperCase()));
+                Usuario.Rol rol = Usuario.Rol.valueOf(dto.getTipo().toUpperCase());
+                // El registro es público: nunca puede crear administradores
+                usuario.setTipo(rol == Usuario.Rol.ROLE_ADMIN ? Usuario.Rol.ROLE_USER : rol);
             } catch (IllegalArgumentException e) {
                 usuario.setTipo(Usuario.Rol.ROLE_USER);
             }

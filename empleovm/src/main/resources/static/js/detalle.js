@@ -5,7 +5,8 @@ function toast(msg, tipo = 'info') {
     const el = document.createElement('div');
     el.className = `toast ${tipo}`;
     const icon = tipo === 'success' ? '✓' : tipo === 'error' ? '✗' : 'ℹ';
-    el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+    el.innerHTML = `<span>${icon}</span><span></span>`;
+    el.lastElementChild.textContent = msg;
     const cont = document.getElementById('toast-container');
     if (cont) cont.appendChild(el);
     setTimeout(() => el.remove(), 4000);
@@ -24,6 +25,10 @@ async function abrirDetalle(id) {
         document.getElementById('ubicacionTexto').innerText = emp.ubicacion;
         document.getElementById('descripcionLarga').innerText = emp.descripcion;
 
+        document.getElementById('contactoFila').style.display = emp.contacto ? 'block' : 'none';
+        document.getElementById('contactoTexto').innerText = emp.contacto || '';
+        document.querySelector('.card-postulacion').style.display = emp.tipoAviso === 'OFRECE' ? 'none' : 'block';
+
         const fotoModal = document.getElementById('modalFoto');
         if (emp.imagenUrl && emp.imagenUrl !== "null") {
             fotoModal.src = emp.imagenUrl;
@@ -35,7 +40,7 @@ async function abrirDetalle(id) {
         const sueldoSpan = document.getElementById('sueldoTexto');
         sueldoSpan.innerText = (emp.sueldo && emp.sueldo > 0)
             ? `$${emp.sueldo.toLocaleString('es-AR')}`
-            : "Sueldo a convenir";
+            : "A convenir";
 
         if (emp.ubicacion) {
             setTimeout(() => inicializarMapaGratuito(emp.ubicacion), 100);
@@ -54,7 +59,7 @@ async function inicializarMapaGratuito(direccion) {
         const query = encodeURIComponent(`${direccion}, Noetinger, Cordoba, Argentina`);
         const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}`);
         const geoData = await geoRes.json();
-        let pos = geoData.length > 0 ? [geoData[0].lat, geoData[0].lon] : [-32.4103, -63.2402];
+        let pos = geoData.length > 0 ? [geoData[0].lat, geoData[0].lon] : [-32.3638, -62.3124];
 
         map = L.map('modalMapa').setView(pos, 16);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
@@ -82,7 +87,7 @@ async function enviarPostulacionFinal() {
     formData.append('idEmpleo', idEmpleoActual);
 
     try {
-        const response = await fetch('/api/postulaciones/aplicar', {
+        const response = await apiFetch('/api/postulaciones/aplicar', {
             method: 'POST',
             body: formData
         });
@@ -104,3 +109,9 @@ function cerrarModal() {
     document.getElementById('cvArchivo').value = "";
     document.getElementById('modalFoto').src = "";
 }
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    const id = new URLSearchParams(window.location.search).get('id');
+    if (id) abrirDetalle(id);
+});

@@ -25,6 +25,13 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.BAD_REQUEST, errores);
     }
 
+    // ─── Sin permiso sobre el recurso ────────────────────────────────────────
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleAccessDenied(
+            org.springframework.security.access.AccessDeniedException ex) {
+        return buildError(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
     // ─── RuntimeException genérica ───────────────────────────────────────────
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, Object>> handleRuntime(RuntimeException ex) {

@@ -144,44 +144,8 @@ public class SecurityConfig {
                                 "/api/empleos/buscar")
                         .permitAll()
 
-                        // =====================================================
-                        // EMPRESA
-                        // =====================================================
-
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/empleos/**")
-                        .hasAnyAuthority("ROLE_EMPRESA", "ROLE_ADMIN")
-
-                        .requestMatchers(HttpMethod.PUT,
-                                "/api/empleos/**")
-                        .hasAnyAuthority("ROLE_EMPRESA", "ROLE_ADMIN")
-
-                        .requestMatchers(HttpMethod.PATCH,
-                                "/api/empleos/**")
-                        .hasAnyAuthority("ROLE_EMPRESA", "ROLE_ADMIN")
-
-                        .requestMatchers(HttpMethod.DELETE,
-                                "/api/empleos/**")
-                        .hasAnyAuthority("ROLE_EMPRESA", "ROLE_ADMIN")
-
-                        .requestMatchers(
-                                "/api/estadisticas/**")
-                        .hasAnyAuthority("ROLE_EMPRESA", "ROLE_ADMIN")
-
-                        .requestMatchers(HttpMethod.GET,
-                                "/api/postulaciones/por-empleo/**")
-                        .hasAnyAuthority("ROLE_EMPRESA", "ROLE_ADMIN")
-
-                        .requestMatchers(HttpMethod.PATCH,
-                                "/api/postulaciones/**")
-                        .hasAnyAuthority("ROLE_EMPRESA", "ROLE_ADMIN")
-
-                        .requestMatchers(HttpMethod.GET,
-                                "/api/postulaciones/cv/**")
-                        .hasAnyAuthority(
-                                "ROLE_EMPRESA",
-                                "ROLE_ADMIN",
-                                "ROLE_USER")
+                        // Publicar y gestionar avisos: cualquier cuenta con sesión.
+                        // Cada controlador verifica que el aviso sea propio (ver Permisos).
 
                         // =====================================================
                         // ADMIN

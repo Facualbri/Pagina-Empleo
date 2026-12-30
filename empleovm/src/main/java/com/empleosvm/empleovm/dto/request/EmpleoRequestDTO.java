@@ -13,6 +13,8 @@ public class EmpleoRequestDTO {
     private String ubicacion;
     private Double sueldo;
     private String imagenUrl;
+    private com.empleosvm.empleovm.model.entity.Empleo.TipoAviso tipoAviso;
+    private String contacto;
     private Long   idUsuario;
 
     /**

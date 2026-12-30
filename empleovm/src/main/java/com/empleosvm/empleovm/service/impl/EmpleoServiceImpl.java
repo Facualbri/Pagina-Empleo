@@ -38,12 +38,13 @@ public class EmpleoServiceImpl implements IEmpleoService {
 
         Usuario empresa = usuarioRepository.findById(dto.getIdUsuario())
                 .orElseThrow(() -> new RuntimeException(
-                        "No existe una empresa con ID: " + dto.getIdUsuario()));
+                        "No existe un usuario con ID: " + dto.getIdUsuario()));
 
-        // Verificar que sea una cuenta de empresa
-        if (empresa.getTipo() == null ||
-                !empresa.getTipo().name().equals("ROLE_EMPRESA")) {
-            throw new RuntimeException("Solo las cuentas de empresa pueden publicar vacantes.");
+        Empleo.TipoAviso tipo = dto.getTipoAviso() != null ? dto.getTipoAviso() : Empleo.TipoAviso.CONTRATA;
+        String contacto = dto.getContacto() != null && !dto.getContacto().isBlank()
+                ? dto.getContacto().trim() : null;
+        if (tipo == Empleo.TipoAviso.OFRECE && contacto == null) {
+            throw new RuntimeException("Dejá un teléfono o email de contacto.");
         }
 
         Empleo empleo = new Empleo();
@@ -54,6 +55,8 @@ public class EmpleoServiceImpl implements IEmpleoService {
         empleo.setSueldo(dto.getSueldo());
         empleo.setImagenUrl(dto.getImagenUrl());
         empleo.setUsuario(empresa);
+        empleo.setTipoAviso(tipo);
+        empleo.setContacto(contacto);
         empleo.setActivo(true);
 
         return empleoMapper.toResponseDTO(empleoRepository.save(empleo));

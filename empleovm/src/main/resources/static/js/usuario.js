@@ -6,9 +6,15 @@ function toast(msg, tipo = 'info') {
     const el = document.createElement('div');
     el.className = `toast ${tipo}`;
     const icon = tipo === 'success' ? '✓' : tipo === 'error' ? '✗' : 'ℹ';
-    el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+    el.innerHTML = `<span>${icon}</span><span></span>`;
+    el.lastElementChild.textContent = msg;
     document.getElementById('toast-container').appendChild(el);
     setTimeout(() => el.remove(), 4000);
+}
+
+function escHtml(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function haySesion() {
@@ -66,21 +72,24 @@ async function buscar() {
 }
 
 function limpiarFiltros() {
-    ['busqueda', 'filtroUbicacion', 'filtroSueldoMin', 'filtroSueldoMax']
+    ['busqueda', 'filtroTipo', 'filtroUbicacion', 'filtroSueldoMin', 'filtroSueldoMax']
         .forEach(id => document.getElementById(id).value = '');
     cargarOfertas();
 }
 
 function renderizarCards(lista) {
+    const tipo = document.getElementById('filtroTipo').value;
+    if (tipo) lista = lista.filter(e => e.tipoAviso === tipo);
+
     const cont = document.getElementById('resultados');
     const badge = document.getElementById('countBadge');
-    if (badge) badge.innerText = lista.length + ' vacantes';
+    if (badge) badge.innerText = lista.length + (lista.length === 1 ? ' aviso' : ' avisos');
 
     if (!lista.length) {
         cont.innerHTML = `
         <div class="empty-state">
             <i data-lucide="search-x"></i>
-            <p>No hay vacantes disponibles con estos filtros.</p>
+            <p>No hay avisos disponibles con estos filtros.</p>
         </div>`;
         lucide.createIcons();
         return;
@@ -88,7 +97,7 @@ function renderizarCards(lista) {
 
     cont.innerHTML = lista.map(e => {
         const fotoHTML = e.imagenUrl
-            ? `<img class="card-img" src="${e.imagenUrl}" alt="${e.titulo}"
+            ? `<img class="card-img" src="${escHtml(e.imagenUrl)}" alt="${escHtml(e.titulo)}"
                 onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Empresa&background=5b5ef4&color=fff';">`
             : `<div class="card-img-placeholder"><i data-lucide="image" style="width:40px;height:40px"></i></div>`;
 
@@ -106,10 +115,10 @@ function renderizarCards(lista) {
                 <i data-lucide="heart" style="width:16px"></i>
             </button>
             <div class="card-body">
-                <div class="card-empresa">${e.empresa || 'Empresa'}</div>
-                <div class="card-titulo">${e.titulo}</div>
+                <div class="card-empresa">${escHtml(e.empresa || 'Particular')} · ${e.tipoAviso === 'OFRECE' ? 'Se ofrece' : 'Busca personal'}</div>
+                <div class="card-titulo">${escHtml(e.titulo)}</div>
                 <div class="card-meta">
-                    <span><i data-lucide="map-pin"></i>${e.ubicacion || 'Noetinger'}</span>
+                    <span><i data-lucide="map-pin"></i>${escHtml(e.ubicacion || 'Noetinger')}</span>
                 </div>
                 <div class="sueldo-tag">${sueldo}</div>
                 <button class="btn-ver">Ver detalles →</button>
@@ -140,13 +149,17 @@ async function abrirDetalle(id) {
         }
 
         document.getElementById('modalSueldo').innerText = (e.sueldo && e.sueldo > 0)
-            ? `$${Number(e.sueldo).toLocaleString('es-AR')}` : 'Sueldo a convenir';
+            ? `$${Number(e.sueldo).toLocaleString('es-AR')}` : 'A convenir';
 
         document.getElementById('avisoPausado').innerHTML = !e.activo
-            ? '<div class="aviso-pausado">⚠️ Esta vacante está temporalmente pausada.</div>' : '';
+            ? '<div class="aviso-pausado">⚠️ Este aviso está temporalmente pausado.</div>' : '';
 
         // Si no hay sesión, mostrar botón de login en vez del formulario de postulación
         const postulacionBox = document.querySelector('.postulacion-box');
+        document.getElementById('modalContacto').style.display = e.contacto ? 'block' : 'none';
+        document.getElementById('modalContactoTexto').innerText = e.contacto || '';
+        // A quien se ofrece se lo contacta directamente: no recibe CV
+        postulacionBox.style.display = e.tipoAviso === 'OFRECE' ? 'none' : 'block';
         if (!haySesion()) {
             postulacionBox.innerHTML = `
                 <h3>¿Te interesa esta vacante?</h3>
@@ -186,7 +199,7 @@ async function iniciarMapa(direccion) {
         const data = await geo.json();
         const pos = data.length
             ? [parseFloat(data[0].lat), parseFloat(data[0].lon)]
-            : [-32.4103, -63.2402];
+            : [-32.3638, -62.3124];
 
         leafletMap = L.map('modalMapa').setView(pos, 15);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -282,8 +295,8 @@ async function abrirMisPostulaciones() {
             <div class="postulacion-item">
                 <div class="postulacion-item-top">
                     <div>
-                        <div class="pi-titulo">${p.empleo?.titulo || '—'}</div>
-                        <div class="pi-empresa">${p.empleo?.empresa || '—'}</div>
+                        <div class="pi-titulo">${escHtml(p.empleo?.titulo || '—')}</div>
+                        <div class="pi-empresa">${escHtml(p.empleo?.empresa || '—')}</div>
                     </div>
                     <span class="badge-estado ${estado.clase}">${estado.label}</span>
                 </div>
@@ -394,8 +407,8 @@ async function abrirFavoritos() {
             return `
             <div class="favorito-card">
                 <div style="flex:1">
-                    <div class="favorito-titulo">${e.titulo}</div>
-                    <div class="favorito-empresa">${e.empresa || '—'} · ${e.ubicacion || 'Noetinger'}</div>
+                    <div class="favorito-titulo">${escHtml(e.titulo)}</div>
+                    <div class="favorito-empresa">${escHtml(e.empresa || '—')} · ${escHtml(e.ubicacion || 'Noetinger')}</div>
                     <div class="favorito-sueldo">${sueldo}</div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">

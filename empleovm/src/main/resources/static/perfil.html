@@ -21,7 +21,7 @@
         <div style="display:flex;gap:10px">
             <button id="btnVolverAdmin" class="btn-nav" onclick="window.location.href='pantallaAdmin.html'"
                 style="display:none; border-color: var(--success); color: var(--success);">
-                <i data-lucide="layout-dashboard" style="width:15px"></i> Panel Empresa
+                <i data-lucide="layout-dashboard" style="width:15px"></i> Mis avisos
             </button>
             <button class="btn-nav" onclick="window.location.href='pantallausuario.html'">
                 <i data-lucide="arrow-left" style="width:15px"></i> Volver
@@ -204,21 +204,15 @@
                     <i data-lucide="building-2"></i>
                 </div>
                 <div>
-                    <h2 style="color: var(--ink);">¿Querés buscar empleados?</h2>
-                    <p style="color: var(--muted);">Solicitá convertir tu cuenta a <strong>Modo Empresa</strong>.</p>
+                    <h2 style="color: var(--ink);">¿Querés publicar un aviso?</h2>
+                    <p style="color: var(--muted);">Podés buscar a alguien para un trabajo u ofrecerte vos.</p>
                 </div>
             </div>
             <div class="card-body">
-                <div class="tip-box" style="background: white; border: 1px solid var(--border);">
-                    <i data-lucide="info" style="color: var(--primary);"></i>
-                    <span>Los administradores revisarán tu perfil para habilitarte a publicar avisos.</span>
-                </div>
-                <div style="margin-top:18px">
-                    <button id="btnSolicitarEmpresa" class="btn-guardar" onclick="enviarSolicitudEmpresa()"
-                        style="width: 100%; justify-content: center; background: var(--primary);">
-                        <i data-lucide="send" style="width:16px"></i> Enviar solicitud
-                    </button>
-                </div>
+                <button class="btn-guardar" onclick="window.location.href='pantallaAdmin.html'"
+                    style="width: 100%; justify-content: center; background: var(--primary);">
+                    <i data-lucide="megaphone" style="width:16px"></i> Publicar un aviso
+                </button>
             </div>
         </div>
 

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Empresa - Noetinger Empleos</title>
+    <title>Mis avisos - Noetinger Empleos</title>
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
@@ -17,7 +17,7 @@
     <div id="toast-container"></div>
 
     <nav class="navbar">
-        <div class="logo">Noetinger <span>Empresas</span></div>
+        <div class="logo">Noetinger <span>Empleos</span></div>
         <div class="nav-right">
             <span class="nav-user">
                 <i data-lucide="building-2" style="width:15px"></i>
@@ -25,7 +25,7 @@
             </span>
             <button class="btn-nav" onclick="window.location.href='pantallausuario.html'"
                 style="border-color:var(--primary);color:var(--primary);background:rgba(91,94,244,0.1)">
-                <i data-lucide="eye" style="width:16px"></i> Ver como Usuario
+                <i data-lucide="eye" style="width:16px"></i> Ver el portal
             </button>
             <button class="btn-nav" onclick="abrirPerfil()">
                 <i data-lucide="user" style="width:15px"></i> Mi Perfil
@@ -82,8 +82,8 @@
             <div class="card-header">
                 <div class="card-header-icon"><i data-lucide="plus-circle"></i></div>
                 <div>
-                    <h2>Publicar nueva vacante</h2>
-                    <p>Llegá a miles de candidatos locales.</p>
+                    <h2>Publicar un aviso</h2>
+                    <p>Para empresas, emprendimientos y particulares.</p>
                 </div>
                 <button id="btnPreview" onclick="togglePreview()" class="btn-accion btn-gris" style="margin-left:auto">
                     <i data-lucide="eye" style="width:13px"></i> Vista previa
@@ -92,7 +92,20 @@
             <div class="form-body">
                 <div class="form-grid">
                     <div class="form-group">
-                        <label><i data-lucide="briefcase" style="width:13px"></i> Puesto</label>
+                        <label for="tipoAviso"><i data-lucide="tag" style="width:13px"></i> Tipo de aviso</label>
+                        <select id="tipoAviso" onchange="cambiarTipoAviso()">
+                            <option value="CONTRATA">Necesito contratar a alguien</option>
+                            <option value="OFRECE">Busco trabajo y me ofrezco</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="contacto"><i data-lucide="phone" style="width:13px"></i> Contacto
+                            <span id="contactoOpcional" style="font-weight:400;color:var(--muted);text-transform:none">(opcional, se ve en el aviso)</span>
+                        </label>
+                        <input type="text" id="contacto" maxlength="120" placeholder="Teléfono, WhatsApp o email">
+                    </div>
+                    <div class="form-group">
+                        <label><i data-lucide="briefcase" style="width:13px"></i> <span id="labelTitulo">Puesto o trabajo</span></label>
                         <input type="text" id="titulo" placeholder="Ej: Mozo/a para eventos"
                             oninput="actualizarPreview()">
                     </div>
@@ -102,11 +115,12 @@
                             oninput="actualizarPreview()">
                     </div>
                     <div class="form-group">
-                        <label><i data-lucide="banknote" style="width:13px"></i> Sueldo mensual</label>
+                        <label><i data-lucide="banknote" style="width:13px"></i> Sueldo o pago
+                            <span style="font-weight:400;color:var(--muted);text-transform:none">(opcional)</span></label>
                         <input type="number" id="sueldo" placeholder="Ej: 500000" oninput="actualizarPreview()">
                     </div>
                     <div class="form-group">
-                        <label><i data-lucide="image" style="width:13px"></i> Imagen del local</label>
+                        <label><i data-lucide="image" style="width:13px"></i> Imagen</label>
                         <input type="file" id="fotoArchivo" accept="image/*" class="file-input-custom">
                     </div>
                     <div class="form-group">
@@ -131,7 +145,7 @@
                             <div class="preview-titulo" id="pvTitulo">Nombre del puesto</div>
                             <div class="preview-meta">
                                 <span><i data-lucide="building-2" style="width:12px"></i><span id="pvEmpresa">Tu
-                                        empresa</span></span>
+                                        nombre</span></span>
                                 <span><i data-lucide="map-pin" style="width:12px"></i><span
                                         id="pvUbicacion">Ubicación</span></span>
                             </div>
@@ -141,7 +155,7 @@
                     </div>
 
                     <button class="btn-publicar" id="btnPublicar" onclick="publicarAviso()">
-                        <i data-lucide="send" style="width:18px"></i> Publicar Vacante
+                        <i data-lucide="send" style="width:18px"></i> Publicar aviso
                     </button>
                 </div>
             </div>
@@ -153,7 +167,7 @@
                 <div class="card-header-icon"><i data-lucide="clipboard-list"></i></div>
                 <div>
                     <h2>Mis publicaciones</h2>
-                    <p>Gestioná el estado de cada vacante.</p>
+                    <p>Gestioná el estado de cada aviso.</p>
                 </div>
             </div>
 
@@ -239,7 +253,7 @@
             <div class="modal-head">
                 <div class="modal-head-icon" style="background:#f59e0b"><i data-lucide="pencil"></i></div>
                 <div>
-                    <h3>Editar vacante</h3>
+                    <h3>Editar aviso</h3>
                     <p>Modificá los datos del aviso publicado</p>
                 </div>
             </div>
@@ -255,8 +269,12 @@
                         <input type="text" id="editUbicacion" placeholder="Dirección o zona">
                     </div>
                     <div class="edit-group">
-                        <label>Sueldo mensual</label>
+                        <label>Sueldo o pago (opcional)</label>
                         <input type="number" id="editSueldo" placeholder="Ej: 500000">
+                    </div>
+                    <div class="edit-group full">
+                        <label>Contacto (se ve en el aviso)</label>
+                        <input type="text" id="editContacto" maxlength="120" placeholder="Teléfono, WhatsApp o email">
                     </div>
                     <div class="edit-group full">
                         <label>Descripción y requisitos</label>
@@ -284,18 +302,18 @@
                 <div class="modal-head-icon"><i data-lucide="user"></i></div>
                 <div>
                     <h3>Mi Perfil</h3>
-                    <p>Actualizá tus datos de empresa</p>
+                    <p>Actualizá tus datos</p>
                 </div>
             </div>
             <div class="modal-body">
                 <div class="perfil-grid">
                     <div class="perfil-group full">
                         <label>Nombre / Razón social</label>
-                        <input type="text" id="perfilNombre" placeholder="Nombre de tu empresa">
+                        <input type="text" id="perfilNombre" placeholder="Tu nombre o el de tu negocio">
                     </div>
                     <div class="perfil-group full">
                         <label>Email</label>
-                        <input type="email" id="perfilEmail" placeholder="email@empresa.com">
+                        <input type="email" id="perfilEmail" placeholder="tu@email.com">
                     </div>
                     <div class="perfil-group full" style="margin-top:8px">
                         <label>Contraseña actual</label>
