@@ -284,7 +284,7 @@ public class EmpleoController {
             List<Long> noEncontrados = new java.util.ArrayList<>();
             for (Long id : ids) {
                 if (empleoRepository.existsById(id)) {
-                    empleoRepository.deleteByIdManual(id);
+                    empleoService.eliminar(id);
                     eliminados.add(id);
                 } else {
                     noEncontrados.add(id);

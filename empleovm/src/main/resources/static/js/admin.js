@@ -86,13 +86,15 @@ async function publicarAviso() {
     fd.append('tipoAviso', tipoAviso);
     if (contacto) fd.append('contacto', contacto);
     if (sueldo) fd.append('sueldo', sueldo);
+    const vence = document.getElementById('fechaVencimiento').value;
+    if (vence) fd.append('fechaVencimiento', vence);
     if (foto) fd.append('archivo', foto);
 
     try {
         const res = await apiFetch('/api/empleos/con-foto', { method: 'POST', body: fd });
         if (res.ok) {
             toast('¡Aviso publicado con éxito!', 'success');
-            ['titulo', 'descripcion', 'ubicacion', 'sueldo', 'contacto'].forEach(id => document.getElementById(id).value = '');
+            ['titulo', 'descripcion', 'ubicacion', 'sueldo', 'contacto', 'fechaVencimiento'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('fotoArchivo').value = '';
             actualizarPreview();
             const id = localStorage.getItem('usuarioId');
