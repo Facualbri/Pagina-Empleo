@@ -58,6 +58,8 @@ public class FavoritoController {
             empleo.put("sueldo", f.getEmpleo().getSueldo());
             empleo.put("imagenUrl", f.getEmpleo().getImagenUrl());
             empleo.put("activo", f.getEmpleo().isActivo());
+            empleo.put("tipoAviso", f.getEmpleo().getTipoAviso() != null
+                    ? f.getEmpleo().getTipoAviso() : Empleo.TipoAviso.CONTRATA);
 
             item.put("empleo", empleo);
             return item;

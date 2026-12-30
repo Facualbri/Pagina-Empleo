@@ -3,6 +3,7 @@ package com.empleosvm.empleovm.controllers;
 import com.empleosvm.empleovm.model.entity.Postulacion;
 import com.empleosvm.empleovm.model.entity.Usuario;
 import com.empleosvm.empleovm.model.entity.Empleo;
+import com.empleosvm.empleovm.security.Permisos;
 import com.empleosvm.empleovm.repository.PostulacionRepository;
 import com.empleosvm.empleovm.repository.UsuarioRepository;
 import com.empleosvm.empleovm.repository.EmpleoRepository;
@@ -30,15 +31,18 @@ public class PostulacionController {
     private final UsuarioRepository usuarioRepository;
     private final EmpleoRepository empleoRepository;
     private final CloudinaryService cloudinaryService;
+    private final Permisos permisos;
 
     public PostulacionController(PostulacionRepository postulacionRepository,
             UsuarioRepository usuarioRepository,
             EmpleoRepository empleoRepository,
-            CloudinaryService cloudinaryService) {
+            CloudinaryService cloudinaryService,
+            Permisos permisos) {
         this.postulacionRepository = postulacionRepository;
         this.usuarioRepository = usuarioRepository;
         this.empleoRepository = empleoRepository;
         this.cloudinaryService = cloudinaryService;
+        this.permisos = permisos;
     }
 
     // ─── 1. Postularse a un empleo ────────────────────────────────────────────
@@ -48,6 +52,7 @@ public class PostulacionController {
             @RequestParam("idUsuario") Long idUsuario,
             @RequestParam("idEmpleo") Long idEmpleo,
             @RequestParam("archivoCv") MultipartFile archivo) {
+        permisos.exigirUsuario(idUsuario);
 
         if (archivo == null || archivo.isEmpty()) {
             return ResponseEntity.badRequest()
@@ -82,6 +87,10 @@ public class PostulacionController {
         if (empleo == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "El empleo no existe o fue eliminado."));
+        }
+        if (empleo.getTipoAviso() == Empleo.TipoAviso.OFRECE) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Este aviso es de alguien que ofrece su trabajo. Contactalo directamente."));
         }
         if (!empleo.isActivo()) {
             return ResponseEntity.badRequest()
@@ -127,6 +136,7 @@ public class PostulacionController {
     // ─── 3. Ver postulantes de un empleo (para la empresa) ───────────────────
     @GetMapping("/por-empleo/{idEmpleo}")
     public ResponseEntity<?> listarPorEmpleo(@PathVariable Long idEmpleo) {
+        empleoRepository.findById(idEmpleo).ifPresent(e -> permisos.exigirDueno(e.getUsuario()));
         try {
             List<Postulacion> lista = postulacionRepository.findByEmpleoId(idEmpleo);
             return ResponseEntity.ok(lista);
@@ -139,6 +149,7 @@ public class PostulacionController {
     // ─── 4. Ver mis postulaciones (para el usuario) ───────────────────────────
     @GetMapping("/mis-postulaciones/{idUsuario}")
     public ResponseEntity<?> obtenerMisPostulaciones(@PathVariable Long idUsuario) {
+        permisos.exigirUsuario(idUsuario);
         try {
             List<Postulacion> lista = postulacionRepository.findByPostulanteId(idUsuario);
             return ResponseEntity.ok(lista);
@@ -151,6 +162,7 @@ public class PostulacionController {
     // ─── 5. Marcar como visto (empresa lee el CV) ─────────────────────────────
     @PatchMapping("/{id}/marcar-visto")
     public ResponseEntity<?> marcarComoVisto(@PathVariable Long id) {
+        exigirDuenoDelEmpleo(id);
         return postulacionRepository.findById(id)
                 .map(p -> {
                     p.setVisto(true);
@@ -164,6 +176,7 @@ public class PostulacionController {
     // ─── 6. Eliminar postulación (el usuario retira su candidatura) ───────────
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminar(@PathVariable Long id) {
+        postulacionRepository.findById(id).ifPresent(p -> permisos.exigirDueno(p.getPostulante()));
         if (!postulacionRepository.existsById(id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", "Postulación no encontrada."));
@@ -177,6 +190,7 @@ public class PostulacionController {
     public ResponseEntity<?> cambiarEstadoCandidato(
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {
+        exigirDuenoDelEmpleo(id);
 
         String nuevoEstado = body.get("estado");
         List<String> estadosValidos = List.of("PENDIENTE", "EN_PROCESO", "CONTACTADO", "DESCARTADO");
@@ -195,6 +209,11 @@ public class PostulacionController {
                     "estado", nuevoEstado));
         }).orElse(ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", "Postulación no encontrada.")));
+    }
+
+    private void exigirDuenoDelEmpleo(Long idPostulacion) {
+        postulacionRepository.findById(idPostulacion)
+                .ifPresent(p -> permisos.exigirDueno(p.getEmpleo().getUsuario()));
     }
 
     private String validarMagicBytes(MultipartFile archivo) {

@@ -4,6 +4,7 @@ import com.empleosvm.empleovm.dto.request.UsuarioRequestDTO;
 import com.empleosvm.empleovm.dto.response.UsuarioResponseDTO;
 import com.empleosvm.empleovm.mapper.UsuarioMapper;
 import com.empleosvm.empleovm.model.entity.Usuario;
+import com.empleosvm.empleovm.security.Permisos;
 import com.empleosvm.empleovm.repository.UsuarioRepository;
 import com.empleosvm.empleovm.security.JwtService;
 import com.empleosvm.empleovm.security.RateLimiter;
@@ -28,17 +29,20 @@ public class UsuarioController {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioMapper usuarioMapper;
     private final RateLimiter rateLimiter;
+    private final Permisos permisos;
 
     public UsuarioController(IUsuarioService usuarioService,
                               JwtService jwtService,
                               UsuarioRepository usuarioRepository,
                               UsuarioMapper usuarioMapper,
-                              RateLimiter rateLimiter) {
+                              RateLimiter rateLimiter,
+            Permisos permisos) {
         this.usuarioService = usuarioService;
         this.jwtService = jwtService;
         this.usuarioRepository = usuarioRepository;
         this.usuarioMapper = usuarioMapper;
         this.rateLimiter = rateLimiter;
+        this.permisos = permisos;
     }
 
     // ─── Crear usuario ────────────────────────────────────────────────────────
@@ -71,6 +75,7 @@ public class UsuarioController {
     // ─── Buscar por ID ────────────────────────────────────────────────────────
     @GetMapping("/{id}")
     public ResponseEntity<?> obtenerPorId(@PathVariable Long id) {
+        permisos.exigirUsuario(id);
         try {
             return ResponseEntity.ok(usuarioService.buscarPorId(id));
         } catch (RuntimeException e) {
@@ -128,6 +133,7 @@ public class UsuarioController {
     public ResponseEntity<?> actualizarPerfil(
             @PathVariable Long id,
             @RequestBody Map<String, String> cambios) {
+        permisos.exigirUsuario(id);
         try {
             UsuarioResponseDTO actualizado = usuarioService.actualizarPerfil(id, cambios);
             return ResponseEntity.ok(actualizado);
@@ -141,6 +147,7 @@ public class UsuarioController {
     public ResponseEntity<?> cambiarPassword(
             @PathVariable Long id,
             @RequestBody Map<String, String> body) {
+        permisos.exigirUsuario(id);
         String actual = body.get("passwordActual");
         String nueva = body.get("passwordNueva");
 
@@ -175,6 +182,7 @@ public class UsuarioController {
     // ─── Solicitar cuenta empresa ─────────────────────────────────────────────
     @PutMapping("/{id}/solicitar-empresa")
     public ResponseEntity<?> solicitarEmpresa(@PathVariable Long id) {
+        permisos.exigirUsuario(id);
         return usuarioRepository.findById(id).map(u -> {
             if ("PENDIENTE".equals(u.getEstadoSolicitud())) {
                 return ResponseEntity.badRequest()

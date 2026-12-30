@@ -1,5 +1,6 @@
 package com.empleosvm.empleovm.controllers;
 
+import com.empleosvm.empleovm.security.Permisos;
 import com.empleosvm.empleovm.repository.EmpleoRepository;
 import com.empleosvm.empleovm.repository.PostulacionRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -17,16 +18,20 @@ public class EstadisticasController {
 
     private final EmpleoRepository empleoRepository;
     private final PostulacionRepository postulacionRepository;
+    private final Permisos permisos;
 
     public EstadisticasController(EmpleoRepository empleoRepository,
-            PostulacionRepository postulacionRepository) {
+            PostulacionRepository postulacionRepository,
+            Permisos permisos) {
         this.empleoRepository = empleoRepository;
         this.postulacionRepository = postulacionRepository;
+        this.permisos = permisos;
     }
 
     @Transactional(readOnly = true)
     @GetMapping("/empresa/{idUsuario}")
     public ResponseEntity<Map<String, Object>> getEstadisticas(@PathVariable Long idUsuario) {
+        permisos.exigirUsuario(idUsuario);
 
         var todosLosEmpleos = empleoRepository.findByUsuarioId(idUsuario);
 

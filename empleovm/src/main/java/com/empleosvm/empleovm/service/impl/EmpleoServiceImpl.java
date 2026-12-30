@@ -6,6 +6,8 @@ import com.empleosvm.empleovm.mapper.EmpleoMapper;
 import com.empleosvm.empleovm.model.entity.Empleo;
 import com.empleosvm.empleovm.model.entity.Usuario;
 import com.empleosvm.empleovm.repository.EmpleoRepository;
+import com.empleosvm.empleovm.repository.FavoritoRepository;
+import com.empleosvm.empleovm.repository.PostulacionRepository;
 import com.empleosvm.empleovm.repository.UsuarioRepository;
 import com.empleosvm.empleovm.service.interfaces.IEmpleoService;
 import org.springframework.stereotype.Service;
@@ -20,13 +22,19 @@ public class EmpleoServiceImpl implements IEmpleoService {
     private final EmpleoRepository empleoRepository;
     private final UsuarioRepository usuarioRepository;
     private final EmpleoMapper empleoMapper;
+    private final PostulacionRepository postulacionRepository;
+    private final FavoritoRepository favoritoRepository;
 
     public EmpleoServiceImpl(EmpleoRepository empleoRepository,
                               UsuarioRepository usuarioRepository,
-                              EmpleoMapper empleoMapper) {
+                              EmpleoMapper empleoMapper,
+                              PostulacionRepository postulacionRepository,
+                              FavoritoRepository favoritoRepository) {
         this.empleoRepository = empleoRepository;
         this.usuarioRepository = usuarioRepository;
         this.empleoMapper = empleoMapper;
+        this.postulacionRepository = postulacionRepository;
+        this.favoritoRepository = favoritoRepository;
     }
 
     @Override
@@ -38,12 +46,13 @@ public class EmpleoServiceImpl implements IEmpleoService {
 
         Usuario empresa = usuarioRepository.findById(dto.getIdUsuario())
                 .orElseThrow(() -> new RuntimeException(
-                        "No existe una empresa con ID: " + dto.getIdUsuario()));
+                        "No existe un usuario con ID: " + dto.getIdUsuario()));
 
-        // Verificar que sea una cuenta de empresa
-        if (empresa.getTipo() == null ||
-                !empresa.getTipo().name().equals("ROLE_EMPRESA")) {
-            throw new RuntimeException("Solo las cuentas de empresa pueden publicar vacantes.");
+        Empleo.TipoAviso tipo = dto.getTipoAviso() != null ? dto.getTipoAviso() : Empleo.TipoAviso.CONTRATA;
+        String contacto = dto.getContacto() != null && !dto.getContacto().isBlank()
+                ? dto.getContacto().trim() : null;
+        if (tipo == Empleo.TipoAviso.OFRECE && contacto == null) {
+            throw new RuntimeException("Dejá un teléfono o email de contacto.");
         }
 
         Empleo empleo = new Empleo();
@@ -54,6 +63,9 @@ public class EmpleoServiceImpl implements IEmpleoService {
         empleo.setSueldo(dto.getSueldo());
         empleo.setImagenUrl(dto.getImagenUrl());
         empleo.setUsuario(empresa);
+        empleo.setTipoAviso(tipo);
+        empleo.setContacto(contacto);
+        empleo.setFechaVencimiento(dto.getFechaVencimiento());
         empleo.setActivo(true);
 
         return empleoMapper.toResponseDTO(empleoRepository.save(empleo));
@@ -94,6 +106,9 @@ public class EmpleoServiceImpl implements IEmpleoService {
         if (!empleoRepository.existsById(id)) {
             throw new RuntimeException("No existe un empleo con ID: " + id);
         }
+        // La base no deja borrar un aviso que todavía tiene postulaciones o favoritos
+        postulacionRepository.deleteByEmpleoId(id);
+        favoritoRepository.deleteByEmpleoId(id);
         empleoRepository.deleteByIdManual(id);
     }
 }

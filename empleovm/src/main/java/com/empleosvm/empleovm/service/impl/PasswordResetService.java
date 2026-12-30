@@ -67,7 +67,7 @@ public class PasswordResetService {
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
         helper.setTo(to);
-        helper.setSubject("Recuperación de contraseña - Villa María Empleos");
+        helper.setSubject("Recuperación de contraseña - Noetinger Empleos");
 
         String html = """
             <!DOCTYPE html>
@@ -77,7 +77,7 @@ public class PasswordResetService {
             <table align="center" cellpadding="0" cellspacing="0" style="max-width:520px; width:100%%; background:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.08);">
               <tr>
                 <td style="padding:36px 32px 8px; text-align:center;">
-                  <h1 style="font-size:22px; color:#1c1c2e; margin:0 0 4px;">Villa María <span style="color:#5b5ef4;">Empleos</span></h1>
+                  <h1 style="font-size:22px; color:#1c1c2e; margin:0 0 4px;">Noetinger <span style="color:#5b5ef4;">Empleos</span></h1>
                   <p style="color:#6b7280; font-size:14px; margin:0 0 24px;">Recuperación de contraseña</p>
                 </td>
               </tr>

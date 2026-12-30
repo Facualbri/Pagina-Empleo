@@ -6,7 +6,7 @@ function setRol(rol) {
     document.getElementById('tabEmpresa').classList.toggle('active', rol === 'EMPRESA');
     document.getElementById('hintEmpresa').classList.toggle('visible', rol === 'EMPRESA');
     document.getElementById('labelNombre').innerText = rol === 'EMPRESA'
-        ? 'Nombre de la empresa'
+        ? 'Tu nombre o el de tu negocio'
         : 'Nombre completo';
     document.getElementById('nombre').placeholder = rol === 'EMPRESA'
         ? 'Ej: Pizzería El Rancho'
@@ -48,7 +48,7 @@ async function registrar() {
         if (res.ok) {
             msg.className = 'msg success';
             msg.innerText = rolSeleccionado === 'EMPRESA'
-                ? '✓ Cuenta de empresa creada. ¡Ya podés iniciar sesión!'
+                ? '✓ Cuenta creada. ¡Ingresá para publicar tu aviso!'
                 : '✓ ¡Registro exitoso! Redirigiendo...';
             setTimeout(() => window.location.href = 'login.html', 2000);
         } else {

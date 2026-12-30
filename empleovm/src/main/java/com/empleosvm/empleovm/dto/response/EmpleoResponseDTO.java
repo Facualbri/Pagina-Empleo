@@ -17,6 +17,8 @@ public class EmpleoResponseDTO {
     private String empresa;
     private String ubicacion;
     private String imagenUrl;
+    private com.empleosvm.empleovm.model.entity.Empleo.TipoAviso tipoAviso;
+    private String contacto;
     private Double sueldo;
     private Long   idUsuario;
     private boolean activo;

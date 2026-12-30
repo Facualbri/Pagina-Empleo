@@ -19,6 +19,8 @@ public class EmpleoMapper {
         dto.setEmpresa(empleo.getEmpresa());
         dto.setUbicacion(empleo.getUbicacion());
         dto.setImagenUrl(empleo.getImagenUrl());
+        dto.setTipoAviso(empleo.getTipoAviso() != null ? empleo.getTipoAviso() : Empleo.TipoAviso.CONTRATA);
+        dto.setContacto(empleo.getContacto());
         dto.setSueldo(empleo.getSueldo());
         dto.setActivo(empleo.isActivo());
         dto.setFechaPublicacion(empleo.getFechaPublicacion());
@@ -54,6 +56,8 @@ public class EmpleoMapper {
         empleo.setUbicacion(dto.getUbicacion());
         empleo.setSueldo(dto.getSueldo());
         empleo.setImagenUrl(dto.getImagenUrl());
+        empleo.setTipoAviso(dto.getTipoAviso());
+        empleo.setContacto(dto.getContacto());
         empleo.setFechaVencimiento(dto.getFechaVencimiento());
         empleo.setActivo(true);
         return empleo;

@@ -12,7 +12,8 @@ function toast(msg, tipo = 'info') {
     const el = document.createElement('div');
     el.className = `toast ${tipo}`;
     const icon = tipo === 'success' ? '✓' : tipo === 'error' ? '✗' : 'ℹ';
-    el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+    el.innerHTML = `<span>${icon}</span><span></span>`;
+    el.lastElementChild.textContent = msg;
     document.getElementById('toast-container').appendChild(el);
     setTimeout(() => el.remove(), 4000);
 }
@@ -22,6 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = localStorage.getItem('usuarioId');
     const nombre = localStorage.getItem('usuarioNombre');
     document.getElementById('nombreEmpresa').innerText = nombre || '—';
+    const tipo = new URLSearchParams(window.location.search).get('tipo');
+    if (tipo === 'OFRECE') document.getElementById('tipoAviso').value = tipo;
+    cambiarTipoAviso();
     cargarEstadisticas(id);
     cargarMisEmpleos(id);
 });
@@ -41,7 +45,21 @@ async function cargarEstadisticas(id) {
     } catch { }
 }
 
+function cambiarTipoAviso() {
+    const ofrece = document.getElementById('tipoAviso').value === 'OFRECE';
+    document.getElementById('labelTitulo').innerText = ofrece ? 'Qué trabajo hacés' : 'Puesto o trabajo';
+    document.getElementById('titulo').placeholder = ofrece
+        ? 'Ej: Parquero, gasista, albañil' : 'Ej: Mozo/a para eventos';
+    document.getElementById('descripcion').placeholder = ofrece
+        ? 'Contá tu experiencia, qué hacés y tu disponibilidad...'
+        : 'Describí las tareas, horarios y qué buscás en el candidato...';
+    document.getElementById('contactoOpcional').innerText = ofrece
+        ? '(obligatorio, se ve en el aviso)' : '(opcional, se ve en el aviso)';
+}
+
 async function publicarAviso() {
+    const tipoAviso = document.getElementById('tipoAviso').value;
+    const contacto = document.getElementById('contacto').value.trim();
     const titulo = document.getElementById('titulo').value.trim();
     const descripcion = document.getElementById('descripcion').value.trim();
     const ubicacion = document.getElementById('ubicacion').value.trim();
@@ -50,8 +68,11 @@ async function publicarAviso() {
     const idEmpresa = localStorage.getItem('usuarioId');
     const nombreEmp = localStorage.getItem('usuarioNombre');
 
-    if (!titulo || !descripcion || !sueldo) {
-        toast('Completá título, descripción y sueldo.', 'error'); return;
+    if (!titulo || !descripcion) {
+        toast('Completá el título y la descripción.', 'error'); return;
+    }
+    if (tipoAviso === 'OFRECE' && !contacto) {
+        toast('Dejá un teléfono o email para que te contacten.', 'error'); return;
     }
 
     const btn = document.getElementById('btnPublicar');
@@ -65,14 +86,18 @@ async function publicarAviso() {
     fd.append('ubicacion', ubicacion);
     fd.append('empresa', nombreEmp);
     fd.append('idUsuario', idEmpresa);
-    fd.append('sueldo', sueldo);
+    fd.append('tipoAviso', tipoAviso);
+    if (contacto) fd.append('contacto', contacto);
+    if (sueldo) fd.append('sueldo', sueldo);
+    const vence = document.getElementById('fechaVencimiento').value;
+    if (vence) fd.append('fechaVencimiento', vence);
     if (foto) fd.append('archivo', foto);
 
     try {
         const res = await apiFetch('/api/empleos/con-foto', { method: 'POST', body: fd });
         if (res.ok) {
-            toast('¡Vacante publicada con éxito!', 'success');
-            ['titulo', 'descripcion', 'ubicacion', 'sueldo'].forEach(id => document.getElementById(id).value = '');
+            toast('¡Aviso publicado con éxito!', 'success');
+            ['titulo', 'descripcion', 'ubicacion', 'sueldo', 'contacto', 'fechaVencimiento'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('fotoArchivo').value = '';
             actualizarPreview();
             const id = localStorage.getItem('usuarioId');
@@ -85,7 +110,7 @@ async function publicarAviso() {
     } catch { toast('Error de conexión.', 'error'); }
     finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="send" style="width:18px"></i> Publicar Vacante';
+        btn.innerHTML = '<i data-lucide="send" style="width:18px"></i> Publicar aviso';
         lucide.createIcons();
     }
 }
@@ -108,7 +133,7 @@ function actualizarPreview() {
     const s = document.getElementById('sueldo').value;
     const d = document.getElementById('descripcion').value.trim() || 'Descripción del puesto...';
     document.getElementById('pvTitulo').innerText = t;
-    document.getElementById('pvEmpresa').innerText = localStorage.getItem('usuarioNombre') || 'Tu empresa';
+    document.getElementById('pvEmpresa').innerText = localStorage.getItem('usuarioNombre') || 'Tu nombre';
     document.getElementById('pvUbicacion').innerText = u;
     document.getElementById('pvSueldo').innerText = s ? `$${Number(s).toLocaleString('es-AR')} / mes` : 'Sueldo a convenir';
     document.getElementById('pvDesc').innerText = d;
@@ -187,14 +212,14 @@ function renderTabla() {
         return `<tr>
             <td>
                 <div class="td-titulo">${escHtml(e.titulo)}</div>
-                ${fecha ? `<div class="td-fecha">Publicado: ${fecha}</div>` : ''}
+                <div class="td-fecha">${e.tipoAviso === 'OFRECE' ? 'Servicio' : 'Empleo'}${fecha ? ` · Publicado: ${fecha}` : ''}</div>
             </td>
             <td class="td-ubicacion">${escHtml(e.ubicacion || '—')}</td>
             <td>${sueldo}</td>
             <td>
-                <button class="btn-accion btn-azul" onclick="verCandidatos(${e.id},'${escHtml(e.titulo)}')">
+                ${e.tipoAviso === 'OFRECE' ? '—' : `<button class="btn-accion btn-azul" onclick="verCandidatos(${e.id},'${escHtml(e.titulo)}')">
                     <i data-lucide="users" style="width:13px"></i> ${e.cantidadPostulantes || 0}
-                </button>
+                </button>`}
                 ${nuevos}
             </td>
             <td>${badge}</td>
@@ -257,7 +282,8 @@ async function cambiarEstado(id) {
 async function eliminarEmpleo(id) {
     if (!confirm('¿Borrar esta vacante? Esta acción no se puede deshacer.')) return;
     try {
-        await apiFetch(`/api/empleos/${id}`, { method: 'DELETE' });
+        const res = await apiFetch(`/api/empleos/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('No se pudo eliminar');
         toast('Vacante eliminada.', 'info');
         const idE = localStorage.getItem('usuarioId');
         await cargarMisEmpleos(idE);
@@ -273,6 +299,7 @@ function abrirEditar(id) {
     document.getElementById('editUbicacion').value = e.ubicacion || '';
     document.getElementById('editSueldo').value = e.sueldo || '';
     document.getElementById('editDescripcion').value = e.descripcion || '';
+    document.getElementById('editContacto').value = e.contacto || '';
     document.getElementById('modalEditar').style.display = 'flex';
 }
 
@@ -284,6 +311,7 @@ async function guardarEdicion() {
     const ubicacion = document.getElementById('editUbicacion').value.trim();
     const sueldo = document.getElementById('editSueldo').value;
     const descripcion = document.getElementById('editDescripcion').value.trim();
+    const contacto = document.getElementById('editContacto').value.trim();
 
     if (!titulo || !descripcion) {
         toast('El título y la descripción son obligatorios.', 'error'); return;
@@ -293,7 +321,7 @@ async function guardarEdicion() {
         const res = await apiFetch(`/api/empleos/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ titulo, ubicacion, sueldo: Number(sueldo), descripcion })
+            body: JSON.stringify({ titulo, ubicacion, sueldo: sueldo ? Number(sueldo) : null, descripcion, contacto })
         });
         if (res.ok) {
             toast('Vacante actualizada correctamente.', 'success');

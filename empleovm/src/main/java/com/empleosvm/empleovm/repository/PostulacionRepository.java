@@ -29,4 +29,8 @@ public interface PostulacionRepository extends JpaRepository<Postulacion, Long> 
     // Contar postulaciones no vistas de todos los empleos de una empresa
     @Query("SELECT COUNT(p) FROM Postulacion p WHERE p.empleo.usuario.id = :idEmpresa AND p.visto = false")
     long countNoVistasParaEmpresa(@Param("idEmpresa") Long idEmpresa);
+
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("DELETE FROM Postulacion x WHERE x.empleo.id = :empleoId")
+    void deleteByEmpleoId(@org.springframework.data.repository.query.Param("empleoId") Long empleoId);
 }

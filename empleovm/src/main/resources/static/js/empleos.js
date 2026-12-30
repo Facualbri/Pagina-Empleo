@@ -9,7 +9,8 @@ async function buscar() {
 
     try {
         const response = await fetch(`/api/empleos/buscar?titulo=${encodeURIComponent(texto)}&soloActivos=true`);
-        const empleos = await response.json();
+        // Esta página es solo de empleos; los servicios tienen su sección en el portal
+        const empleos = (await response.json()).filter(e => e.tipoAviso === 'CONTRATA');
 
         resultadosDiv.innerHTML = "";
 

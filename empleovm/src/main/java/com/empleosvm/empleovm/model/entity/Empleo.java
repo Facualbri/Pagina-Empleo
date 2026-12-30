@@ -41,6 +41,21 @@ public class Empleo {
 
     private String imagenUrl;
 
+    /** Los avisos anteriores a este campo no tienen valor: se leen como CONTRATA. */
+    @Enumerated(EnumType.STRING)
+    private TipoAviso tipoAviso = TipoAviso.CONTRATA;
+
+    /** Teléfono o email que se muestra públicamente en el aviso. */
+    @Size(max = 120, message = "El contacto no puede superar los 120 caracteres")
+    private String contacto;
+
+    public enum TipoAviso {
+        /** Alguien necesita contratar a una persona. */
+        CONTRATA,
+        /** Alguien busca trabajo y se ofrece. */
+        OFRECE
+    }
+
     // ── Fechas ────────────────────────────────────────────────────────────────
 
     /** Se setea automáticamente al persistir */

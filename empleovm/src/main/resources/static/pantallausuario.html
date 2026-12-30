@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Villa María Empleos</title>
+    <title>Noetinger Empleos</title>
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
@@ -19,7 +19,7 @@
 
     <!-- Navbar -->
     <nav class="navbar">
-        <div class="logo">Villa María <span>Empleos</span></div>
+        <div class="logo">Noetinger <span>Empleos</span></div>
         <div class="nav-actions" id="navAnon">
             <button class="btn-nav" onclick="window.location.href='login.html'">
                 <i data-lucide="log-in" style="width:15px"></i> Ingresar
@@ -29,7 +29,10 @@
             </button>
         </div>
         <div class="nav-actions" id="navUser" style="display:none">
-            <button class="btn-nav accent" onclick="abrirMisPostulaciones()">
+            <button class="btn-nav accent" onclick="window.location.href='pantallaAdmin.html'">
+                <i data-lucide="megaphone" style="width:15px"></i> Publicar aviso
+            </button>
+            <button class="btn-nav" onclick="abrirMisPostulaciones()">
                 <i data-lucide="send" style="width:15px"></i> Mis Postulaciones
             </button>
             <button class="btn-nav" onclick="abrirFavoritos()">
@@ -49,8 +52,18 @@
     <!-- Hero -->
     <header class="hero">
         <div class="hero-content">
-            <h1>Encontrá tu próximo<br><span>desafío profesional</span></h1>
-            <p>Las mejores vacantes en Villa María y zona, en un solo lugar.</p>
+            <div class="secciones" role="tablist" aria-label="Secciones del portal">
+                <button class="seccion-tab" id="tabEmpleos" role="tab" aria-controls="resultados" onclick="irSeccion('empleos')">
+                    <i data-lucide="briefcase"></i>
+                    <span><strong>Empleos</strong><small>Quienes buscan empleado</small></span>
+                </button>
+                <button class="seccion-tab" id="tabServicios" role="tab" aria-controls="resultados" onclick="irSeccion('servicios')">
+                    <i data-lucide="wrench"></i>
+                    <span><strong>Servicios</strong><small>Quienes ofrecen su trabajo</small></span>
+                </button>
+            </div>
+            <h1 id="heroTitulo">Encontrá trabajo en Noetinger</h1>
+            <p id="heroBajada">Comercios, emprendimientos y vecinos que necesitan sumar a alguien.</p>
             <div class="search-wrap">
                 <input type="text" id="busqueda" placeholder="¿Qué trabajo buscás? Ej: Mozo, Cajero...">
                 <button class="btn-search" onclick="buscar()">Buscar</button>
@@ -63,13 +76,13 @@
         <div class="filtros-card">
             <div>
                 <label>Ubicación</label>
-                <input type="text" id="filtroUbicacion" placeholder="Ej: Centro, Belgrano">
+                <input type="text" id="filtroUbicacion" placeholder="Ej: Centro">
             </div>
-            <div>
+            <div class="solo-empleos">
                 <label>Sueldo mínimo</label>
                 <input type="number" id="filtroSueldoMin" placeholder="Ej: 200000">
             </div>
-            <div>
+            <div class="solo-empleos">
                 <label>Sueldo máximo</label>
                 <input type="number" id="filtroSueldoMax" placeholder="Ej: 800000">
             </div>
@@ -83,12 +96,13 @@
     <!-- Grid de ofertas -->
     <main class="main">
         <div class="section-title">
-            Ofertas disponibles
+            <span id="tituloSeccion">Empleos disponibles</span>
             <span class="count-badge" id="countBadge">cargando...</span>
+            <button class="btn-publicar-seccion" id="btnPublicarSeccion" onclick="publicarEnSeccion()">Publicar un empleo</button>
         </div>
         <div id="resultados" class="ofertas-grid">
             <div class="empty-state">
-                <p>Buscando vacantes...</p>
+                <p>Cargando avisos...</p>
             </div>
         </div>
     </main>
@@ -107,8 +121,12 @@
                             id="modalUbicacion">—</span></p>
                 </div>
                 <div class="modal-sueldo" id="modalSueldo">$—</div>
-                <div class="modal-section-title">Descripción del puesto</div>
+                <div class="modal-section-title">Descripción</div>
                 <div class="modal-descripcion" id="modalDescripcion"></div>
+                <div id="modalContacto" style="display:none">
+                    <div class="modal-section-title">Contacto</div>
+                    <div class="modal-descripcion" id="modalContactoTexto"></div>
+                </div>
                 <div class="modal-section-title">Ubicación en el mapa</div>
                 <div id="modalMapa"></div>
                 <div class="postulacion-box">
@@ -155,7 +173,7 @@
                 <h2 class="modal-titulo" style="font-size:1.6rem;margin-bottom:10px">¡Felicitaciones!</h2>
                 <p style="color:var(--muted);font-size:0.95rem;line-height:1.6;margin-bottom:24px">
                     Tu cuenta fue aprobada como <strong>Empresa</strong>.<br>
-                    Ahora podés publicar vacantes y encontrar candidatos en Villa María.
+                    Ahora podés publicar vacantes y encontrar candidatos en Noetinger.
                 </p>
                 <div style="background:var(--primary-l);border-radius:12px;padding:16px;margin-bottom:24px">
                     <p style="color:var(--primary);font-size:0.88rem;font-weight:600">

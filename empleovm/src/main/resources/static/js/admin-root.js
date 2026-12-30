@@ -9,7 +9,8 @@ function toast(msg, tipo = 'info') {
     const el = document.createElement('div');
     el.className = `toast ${tipo}`;
     const icon = tipo === 'success' ? '✓' : tipo === 'error' ? '✗' : 'ℹ';
-    el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+    el.innerHTML = `<span>${icon}</span><span></span>`;
+    el.lastElementChild.textContent = msg;
     document.getElementById('toast-container').appendChild(el);
     setTimeout(() => el.remove(), 4000);
 }
@@ -48,6 +49,11 @@ async function cargarStats() {
     } catch { }
 }
 
+function escHtml(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 async function cargarSolicitudes() {
     const cont = document.getElementById('listaSolicitudes');
     try {
@@ -76,22 +82,22 @@ async function cargarSolicitudes() {
                         <div class="user-info">
                             ${avatarHTML(u)}
                             <div>
-                                <div class="user-nombre">${u.nombre}</div>
-                                <div class="user-email">${u.email}</div>
+                                <div class="user-nombre">${escHtml(u.nombre)}</div>
+                                <div class="user-email">${escHtml(u.email)}</div>
                             </div>
                         </div>
                     </td>
-                    <td>${u.localidad || '—'}</td>
+                    <td>${escHtml(u.localidad || '—')}</td>
                     <td>${u.fechaRegistro ? new Date(u.fechaRegistro).toLocaleDateString('es-AR') : '—'}</td>
                     <td>
                         <div class="acciones" style="justify-content:flex-end">
                             <button class="btn-accion btn-gris" onclick="verPerfil(${u.id})">
                                 <i data-lucide="eye" style="width:13px"></i> Ver perfil
                             </button>
-                            <button class="btn-accion btn-verde" onclick="aprobar(${u.id}, '${u.nombre.replace(/'/g, "\\'")}')">
+                            <button class="btn-accion btn-verde" data-nombre="${escHtml(u.nombre)}" onclick="aprobar(${u.id}, this.dataset.nombre)">
                                 <i data-lucide="check" style="width:13px"></i> Aprobar
                             </button>
-                            <button class="btn-accion btn-rojo" onclick="rechazar(${u.id}, '${u.nombre.replace(/'/g, "\\'")}')">
+                            <button class="btn-accion btn-rojo" data-nombre="${escHtml(u.nombre)}" onclick="rechazar(${u.id}, this.dataset.nombre)">
                                 <i data-lucide="x" style="width:13px"></i> Rechazar
                             </button>
                         </div>
@@ -142,26 +148,25 @@ async function verPerfil(id) {
         document.getElementById('modalEmail').innerText = u.email;
 
         document.getElementById('modalDetalle').innerHTML = `
-        <div class="perfil-row"><strong>Localidad:</strong> ${u.localidad || '—'}</div>
-        <div class="perfil-row"><strong>Teléfono:</strong>  ${u.telefono || '—'}</div>
+        <div class="perfil-row"><strong>Localidad:</strong> ${escHtml(u.localidad || '—')}</div>
+        <div class="perfil-row"><strong>Teléfono:</strong>  ${escHtml(u.telefono || '—')}</div>
         <div class="perfil-row"><strong>Estado:</strong>
             <span class="badge badge-pendiente">${u.estadoSolicitud || '—'}</span>
         </div>
         ${u.descripcion ? `
             <div style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:4px">Sobre mí</div>
-            <div class="perfil-desc">${u.descripcion}</div>
+            <div class="perfil-desc">${escHtml(u.descripcion)}</div>
         ` : ''}
         ${u.experiencia ? `
             <div style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin-top:4px">Experiencia</div>
-            <div class="perfil-desc">${u.experiencia}</div>
+            <div class="perfil-desc">${escHtml(u.experiencia)}</div>
         ` : ''}`;
 
-        const nombreEsc = u.nombre.replace(/'/g, "\\'");
         document.getElementById('modalAcciones').innerHTML = `
-        <button class="btn-accion btn-verde" style="flex:1;justify-content:center" onclick="aprobar(${u.id}, '${nombreEsc}')">
+        <button class="btn-accion btn-verde" style="flex:1;justify-content:center" data-nombre="${escHtml(u.nombre)}" onclick="aprobar(${u.id}, this.dataset.nombre)">
             <i data-lucide="check" style="width:14px"></i> Aprobar como empresa
         </button>
-        <button class="btn-accion btn-rojo" style="flex:1;justify-content:center" onclick="rechazar(${u.id}, '${nombreEsc}')">
+        <button class="btn-accion btn-rojo" style="flex:1;justify-content:center" data-nombre="${escHtml(u.nombre)}" onclick="rechazar(${u.id}, this.dataset.nombre)">
             <i data-lucide="x" style="width:14px"></i> Rechazar
         </button>`;
 
@@ -217,8 +222,8 @@ function renderUsuarios(lista) {
                         <div class="user-info">
                             ${avatarHTML(u)}
                             <div>
-                                <div class="user-nombre">${u.nombre}</div>
-                                <div class="user-email">${u.email}</div>
+                                <div class="user-nombre">${escHtml(u.nombre)}</div>
+                                <div class="user-email">${escHtml(u.email)}</div>
                             </div>
                         </div>
                     </td>

@@ -2,7 +2,8 @@ function toast(msg, tipo = 'info') {
     const el = document.createElement('div');
     el.className = `toast ${tipo}`;
     const icon = tipo === 'success' ? '✓' : tipo === 'error' ? '✗' : 'ℹ';
-    el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+    el.innerHTML = `<span>${icon}</span><span></span>`;
+    el.lastElementChild.textContent = msg;
     document.getElementById('toast-container').appendChild(el);
     setTimeout(() => el.remove(), 4000);
 }
@@ -19,7 +20,6 @@ const idUsuario = localStorage.getItem('usuarioId');
 document.addEventListener('DOMContentLoaded', () => {
     if (!idUsuario) { window.location.href = 'login.html'; return; }
     cargarPerfil();
-    verificarEstadoSolicitud();
 
     const rol = localStorage.getItem('usuarioRol');
     if (rol === 'ROLE_EMPRESA') {
@@ -46,13 +46,6 @@ async function cargarPerfil() {
             if (btnAdmin) btnAdmin.style.display = 'none';
             if (seccionSolicitud) {
                 seccionSolicitud.style.display = 'block';
-                const btnSolicitar = document.getElementById('btnSolicitarEmpresa');
-                if (u.estadoSolicitud === 'PENDIENTE' && btnSolicitar) {
-                    btnSolicitar.disabled = true;
-                    btnSolicitar.innerHTML = '<i data-lucide="clock" style="width:16px"></i> Solicitud en revisión...';
-                    btnSolicitar.style.background = '#94a3b8';
-                    btnSolicitar.style.cursor = 'not-allowed';
-                }
             }
         }
 
@@ -70,7 +63,7 @@ async function cargarPerfil() {
 
         const esEmpresa = u.tipo === 'ROLE_EMPRESA';
         document.getElementById('chipTipo').innerHTML = esEmpresa
-            ? '<i data-lucide="building-2" style="width:13px"></i> Empresa'
+            ? '<i data-lucide="building-2" style="width:13px"></i> Publica avisos'
             : '<i data-lucide="user" style="width:13px"></i> Candidato';
 
         if (u.fotoPerfil) {
@@ -219,59 +212,3 @@ async function cambiarPassword() {
 
 // cerrarSesion definida en auth.js
 
-async function enviarSolicitudEmpresa() {
-    const id = localStorage.getItem('usuarioId');
-
-    if (!id || id === "null" || id === "undefined") {
-        toast("No se detectó tu sesión. Volvé a iniciar sesión.", "error");
-        return;
-    }
-
-    if (!confirm("¿Querés enviar la solicitud para convertir tu cuenta a Empresa?")) return;
-
-    try {
-        const res = await apiFetch(`/api/usuarios/${id}/solicitar-empresa`, {
-            method: 'PUT'
-        });
-        const data = await res.json();
-
-        if (res.ok) {
-            toast("¡Solicitud enviada! Los administradores la revisarán pronto.", "success");
-            const btn = document.getElementById('btnSolicitarEmpresa');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<i data-lucide="clock" style="width:16px"></i> Solicitud en revisión...';
-                btn.style.background = "#94a3b8";
-                btn.style.cursor = "not-allowed";
-                lucide.createIcons();
-            }
-        } else {
-            toast(data.error || "Error al enviar la solicitud.", "error");
-        }
-    } catch (err) {
-        toast("No se pudo conectar con el servidor.", "error");
-    }
-}
-
-async function verificarEstadoSolicitud() {
-    const id = localStorage.getItem('usuarioId');
-    if (!id) return;
-    try {
-        const res = await apiFetch(`/api/perfil/${id}`);
-        const u = await res.json();
-        const btn = document.getElementById('btnSolicitarEmpresa');
-        const seccion = document.getElementById('seccionSolicitudEmpresa');
-
-        if (u.tipo === 'ROLE_EMPRESA') {
-            if (seccion) seccion.style.display = 'none';
-            return;
-        }
-        if (u.estadoSolicitud === 'PENDIENTE' && btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<i data-lucide="clock" style="width:16px"></i> Solicitud en revisión...';
-            btn.style.background = "#94a3b8";
-            btn.style.cursor = "not-allowed";
-            lucide.createIcons();
-        }
-    } catch (e) { }
-}
