@@ -774,3 +774,149 @@ body {
     text-align: center;
     margin-bottom: 20px;
 }
+
+
+/* ── Secciones: empleos y servicios ── */
+.secciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    max-width: 680px;
+    margin: 0 auto 36px;
+    padding: 8px;
+    background: rgba(255, 255, 255, .08);
+    border-radius: var(--r-xl);
+}
+
+.seccion-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 16px;
+    background: transparent;
+    color: #cbd5e1;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.seccion-tab strong {
+    display: block;
+    font-size: 1.1rem;
+}
+
+.seccion-tab small {
+    font-size: 0.82rem;
+}
+
+.seccion-tab:hover {
+    background: rgba(255, 255, 255, .08);
+}
+
+.seccion-tab[aria-selected="true"] {
+    background: white;
+    color: var(--ink2);
+}
+
+.seccion-tab:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.section-title {
+    flex-wrap: wrap;
+}
+
+.btn-publicar-seccion {
+    margin-left: auto;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.servicio-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding-right: 40px;
+}
+
+.servicio-avatar {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-l);
+    color: var(--primary);
+    font-size: 1.3rem;
+    font-weight: 700;
+    object-fit: cover;
+}
+
+.servicio-head .card-titulo {
+    margin: 0 0 2px;
+    line-height: 1.25;
+}
+
+.servicio-nombre {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.servicio-desc {
+    color: #475569;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin-bottom: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.enlace-seccion {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.favoritos-grupo {
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    .hero {
+        padding-top: 28px;
+    }
+
+    .seccion-tab {
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px 8px;
+        text-align: center;
+    }
+
+    .btn-publicar-seccion {
+        margin-left: 0;
+        width: 100%;
+    }
+}

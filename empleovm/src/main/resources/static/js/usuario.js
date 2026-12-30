@@ -30,6 +30,7 @@ function requiereAuth() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    mostrarSeccion();
     const sesion = haySesion();
     document.getElementById('navAnon').style.display = sesion ? 'none' : 'flex';
     document.getElementById('navUser').style.display = sesion ? 'flex' : 'none';
@@ -44,13 +45,71 @@ document.addEventListener('DOMContentLoaded', async () => {
     cargarOfertas();
 });
 
+const SECCIONES = {
+    empleos: {
+        tipo: 'CONTRATA',
+        titulo: 'Encontrá trabajo en Noetinger',
+        bajada: 'Comercios, emprendimientos y vecinos que necesitan sumar a alguien.',
+        buscador: '¿Qué trabajo buscás? Ej: Mozo, Cajero...',
+        lista: 'Empleos disponibles',
+        publicar: 'Publicar un empleo',
+        singular: 'empleo',
+        plural: 'empleos'
+    },
+    servicios: {
+        tipo: 'OFRECE',
+        titulo: 'Encontrá quién lo haga',
+        bajada: 'Parqueros, gasistas, pintores y más gente de Noetinger que ofrece su trabajo.',
+        buscador: '¿Qué necesitás? Ej: Gasista, Parquero...',
+        lista: 'Servicios ofrecidos',
+        publicar: 'Ofrecer mi servicio',
+        singular: 'servicio',
+        plural: 'servicios'
+    }
+};
+let seccion = 'empleos';
+let avisos = [];
+
+function mostrarSeccion() {
+    seccion = window.location.hash === '#servicios' ? 'servicios' : 'empleos';
+    const s = SECCIONES[seccion];
+    document.getElementById('tabEmpleos').setAttribute('aria-selected', seccion === 'empleos');
+    document.getElementById('tabServicios').setAttribute('aria-selected', seccion === 'servicios');
+    document.getElementById('heroTitulo').innerText = s.titulo;
+    document.getElementById('heroBajada').innerText = s.bajada;
+    document.getElementById('busqueda').placeholder = s.buscador;
+    document.getElementById('tituloSeccion').innerText = s.lista;
+    document.getElementById('btnPublicarSeccion').innerText = s.publicar;
+    document.querySelectorAll('.solo-empleos').forEach(el => {
+        el.style.display = seccion === 'empleos' ? '' : 'none';
+    });
+}
+
+function irSeccion(nombre) {
+    if (nombre === seccion) return;
+    history.pushState(null, '', '#' + nombre);
+    cambiarSeccion();
+}
+
+function cambiarSeccion() {
+    mostrarSeccion();
+    limpiarFiltros();
+}
+
+window.addEventListener('popstate', cambiarSeccion);
+
+function publicarEnSeccion() {
+    if (!requiereAuth()) return;
+    window.location.href = `pantallaAdmin.html?tipo=${SECCIONES[seccion].tipo}`;
+}
+
 async function cargarOfertas() {
     try {
         const res = await fetch('/api/empleos');
         const empleos = await res.json();
         renderizarCards(empleos.filter(e => e.activo));
     } catch {
-        toast('No se pudieron cargar las ofertas.', 'error');
+        toast('No se pudieron cargar los avisos.', 'error');
     }
 }
 
@@ -72,61 +131,100 @@ async function buscar() {
 }
 
 function limpiarFiltros() {
-    ['busqueda', 'filtroTipo', 'filtroUbicacion', 'filtroSueldoMin', 'filtroSueldoMax']
+    ['busqueda', 'filtroUbicacion', 'filtroSueldoMin', 'filtroSueldoMax']
         .forEach(id => document.getElementById(id).value = '');
     cargarOfertas();
 }
 
 function renderizarCards(lista) {
-    const tipo = document.getElementById('filtroTipo').value;
-    if (tipo) lista = lista.filter(e => e.tipoAviso === tipo);
-
+    avisos = lista;
+    const s = SECCIONES[seccion];
+    const propios = lista.filter(e => e.tipoAviso === s.tipo);
     const cont = document.getElementById('resultados');
-    const badge = document.getElementById('countBadge');
-    if (badge) badge.innerText = lista.length + (lista.length === 1 ? ' aviso' : ' avisos');
+    document.getElementById('countBadge').innerText =
+        `${propios.length} ${propios.length === 1 ? s.singular : s.plural}`;
 
-    if (!lista.length) {
+    if (!propios.length) {
+        const otra = seccion === 'empleos' ? 'servicios' : 'empleos';
+        const enOtra = lista.length;
+        const buscado = document.getElementById('busqueda').value.trim();
         cont.innerHTML = `
         <div class="empty-state">
             <i data-lucide="search-x"></i>
-            <p>No hay avisos disponibles con estos filtros.</p>
+            <p>${buscado ? 'No encontramos' : 'Todavía no hay'} ${s.plural}${buscado ? ' con esa búsqueda' : ' publicados'}.</p>
+            ${buscado && enOtra ? `<p><button class="enlace-seccion" onclick="verEnOtraSeccion('${otra}')">Ver ${enOtra} en ${SECCIONES[otra].plural}</button></p>` : ''}
         </div>`;
-        lucide.createIcons();
-        return;
+    } else {
+        cont.innerHTML = propios.map(seccion === 'servicios' ? cardServicio : cardEmpleo).join('');
     }
+    if (window.lucide) lucide.createIcons();
+}
 
-    cont.innerHTML = lista.map(e => {
-        const fotoHTML = e.imagenUrl
-            ? `<img class="card-img" src="${escHtml(e.imagenUrl)}" alt="${escHtml(e.titulo)}"
-                onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Empresa&background=5b5ef4&color=fff';">`
-            : `<div class="card-img-placeholder"><i data-lucide="image" style="width:40px;height:40px"></i></div>`;
+// Cambia de sección sin perder lo que la persona escribió en el buscador
+function verEnOtraSeccion(nombre) {
+    history.pushState(null, '', '#' + nombre);
+    mostrarSeccion();
+    renderizarCards(avisos);
+}
 
-        const sueldo = (e.sueldo && e.sueldo > 0)
-            ? `$${Number(e.sueldo).toLocaleString('es-AR')}` : 'A convenir';
+function precio(e) {
+    return (e.sueldo && e.sueldo > 0) ? `$${Number(e.sueldo).toLocaleString('es-AR')}` : 'A convenir';
+}
 
-        const esFav = favoritosDelUsuario.has(e.id);
-
-        return `
-        <div class="empleo-card" onclick="abrirDetalle(${e.id})">
-            ${fotoHTML}
+function botonFavorito(e) {
+    const esFav = favoritosDelUsuario.has(e.id);
+    return `
             <button class="btn-favorito ${esFav ? 'activo' : ''}" id="fav-${e.id}"
                 onclick="event.stopPropagation(); toggleFavorito(${e.id})"
                 title="${esFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}">
                 <i data-lucide="heart" style="width:16px"></i>
-            </button>
+            </button>`;
+}
+
+function cardServicio(e) {
+    const nombre = e.empresa || 'Particular';
+    const avatar = e.imagenUrl
+        ? `<img class="servicio-avatar" src="${escHtml(e.imagenUrl)}" alt="">`
+        : `<div class="servicio-avatar">${escHtml(nombre.charAt(0).toUpperCase())}</div>`;
+    return `
+        <div class="empleo-card" onclick="abrirDetalle(${e.id})">
+            ${botonFavorito(e)}
             <div class="card-body">
-                <div class="card-empresa">${escHtml(e.empresa || 'Particular')} · ${e.tipoAviso === 'OFRECE' ? 'Se ofrece' : 'Busca personal'}</div>
+                <div class="servicio-head">
+                    ${avatar}
+                    <div>
+                        <div class="card-titulo">${escHtml(e.titulo)}</div>
+                        <div class="servicio-nombre">${escHtml(nombre)}</div>
+                    </div>
+                </div>
+                <div class="servicio-desc">${escHtml(e.descripcion)}</div>
+                <div class="card-meta">
+                    <span><i data-lucide="map-pin"></i>${escHtml(e.ubicacion || 'Noetinger')}</span>
+                </div>
+                <button class="btn-ver">Ver contacto →</button>
+            </div>
+        </div>`;
+}
+
+function cardEmpleo(e) {
+    const foto = e.imagenUrl
+        ? `<img class="card-img" src="${escHtml(e.imagenUrl)}" alt="${escHtml(e.titulo)}"
+                onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Empresa&background=5b5ef4&color=fff';">`
+        : `<div class="card-img-placeholder"><i data-lucide="briefcase" style="width:40px;height:40px"></i></div>`;
+    return `
+        <div class="empleo-card" onclick="abrirDetalle(${e.id})">
+            ${foto}
+            ${botonFavorito(e)}
+            <div class="card-body">
+                <div class="card-empresa">${escHtml(e.empresa || 'Particular')}</div>
                 <div class="card-titulo">${escHtml(e.titulo)}</div>
                 <div class="card-meta">
                     <span><i data-lucide="map-pin"></i>${escHtml(e.ubicacion || 'Noetinger')}</span>
                 </div>
-                <div class="sueldo-tag">${sueldo}</div>
+                <div class="sueldo-tag">${precio(e)}</div>
                 <button class="btn-ver">Ver detalles →</button>
             </div>
         </div>`;
-    }).join('');
-
-    if (window.lucide) lucide.createIcons();
 }
 
 async function abrirDetalle(id) {
@@ -393,13 +491,13 @@ async function abrirFavoritos() {
             cont.innerHTML = `
             <div style="text-align:center;padding:40px;color:var(--muted)">
                 <p style="font-size:2rem;margin-bottom:8px">🤍</p>
-                <p>Todavía no guardaste ninguna vacante.</p>
+                <p>Todavía no guardaste ningún aviso.</p>
                 <p style="font-size:0.85rem;margin-top:6px">Tocá el corazón en cada aviso para guardarlo acá.</p>
             </div>`;
             return;
         }
 
-        cont.innerHTML = lista.map(f => {
+        const cardFavorito = f => {
             const e = f.empleo;
             const sueldo = (e.sueldo && e.sueldo > 0)
                 ? `$${Number(e.sueldo).toLocaleString('es-AR')}` : 'A convenir';
@@ -422,6 +520,12 @@ async function abrirFavoritos() {
                     </button>
                 </div>
             </div>`;
+        };
+        cont.innerHTML = Object.values(SECCIONES).map(s => {
+            const grupo = lista.filter(f => f.empleo.tipoAviso === s.tipo);
+            const nombre = s.plural.charAt(0).toUpperCase() + s.plural.slice(1);
+            return grupo.length
+                ? `<div class="favoritos-grupo">${nombre}</div>${grupo.map(cardFavorito).join('')}` : '';
         }).join('');
     } catch { toast('Error al cargar favoritos.', 'error'); }
 }

@@ -34,14 +34,18 @@ public class DatosDemo implements CommandLineRunner {
         Usuario marta = usuario("Marta G. (ejemplo)", "vecina@demo.local", Usuario.Rol.ROLE_USER);
         Usuario lucas = usuario("Lucas P. (ejemplo)", "vecino@demo.local", Usuario.Rol.ROLE_USER);
 
+        Usuario jorge = usuario("Jorge M. (ejemplo)", "gasista@demo.local", Usuario.Rol.ROLE_USER);
+
         Empleo mostrador = aviso(panaderia, Empleo.TipoAviso.CONTRATA, "Atención al público en panadería",
                 "Turno mañana, de lunes a sábado. Buscamos una persona responsable y con buen trato.", 650000.0);
         aviso(taller, Empleo.TipoAviso.CONTRATA, "Ayudante de taller mecánico",
                 "Jornada completa. No hace falta experiencia: enseñamos el oficio.", null);
         aviso(marta, Empleo.TipoAviso.CONTRATA, "Necesito pintor para una casa",
                 "Dos habitaciones y un pasillo. Los materiales los pongo yo.", null);
-        aviso(lucas, Empleo.TipoAviso.OFRECE, "Corto el pasto y mantengo jardines",
+        aviso(lucas, Empleo.TipoAviso.OFRECE, "Parquero: corte de pasto y jardines",
                 "Tengo máquina propia. Disponible de tarde y los fines de semana.", null);
+        aviso(jorge, Empleo.TipoAviso.OFRECE, "Gasista: instalaciones y arreglos",
+                "Conexión de cocinas, calefones y estufas. Reviso pérdidas.", null);
         aviso(marta, Empleo.TipoAviso.OFRECE, "Cuidado de personas mayores",
                 "Experiencia en cuidado de adultos mayores, con referencias.", null);
 

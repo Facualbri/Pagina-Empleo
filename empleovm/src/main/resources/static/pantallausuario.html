@@ -52,8 +52,18 @@
     <!-- Hero -->
     <header class="hero">
         <div class="hero-content">
-            <h1>Encontrá tu próximo<br><span>desafío profesional</span></h1>
-            <p>Trabajo y servicios en Noetinger y zona, en un solo lugar.</p>
+            <div class="secciones" role="tablist" aria-label="Secciones del portal">
+                <button class="seccion-tab" id="tabEmpleos" role="tab" aria-controls="resultados" onclick="irSeccion('empleos')">
+                    <i data-lucide="briefcase"></i>
+                    <span><strong>Empleos</strong><small>Quienes buscan empleado</small></span>
+                </button>
+                <button class="seccion-tab" id="tabServicios" role="tab" aria-controls="resultados" onclick="irSeccion('servicios')">
+                    <i data-lucide="wrench"></i>
+                    <span><strong>Servicios</strong><small>Quienes ofrecen su trabajo</small></span>
+                </button>
+            </div>
+            <h1 id="heroTitulo">Encontrá trabajo en Noetinger</h1>
+            <p id="heroBajada">Comercios, emprendimientos y vecinos que necesitan sumar a alguien.</p>
             <div class="search-wrap">
                 <input type="text" id="busqueda" placeholder="¿Qué trabajo buscás? Ej: Mozo, Cajero...">
                 <button class="btn-search" onclick="buscar()">Buscar</button>
@@ -65,22 +75,14 @@
     <div class="filtros-bar">
         <div class="filtros-card">
             <div>
-                <label for="filtroTipo">Tipo de aviso</label>
-                <select id="filtroTipo" onchange="buscar()">
-                    <option value="">Todos</option>
-                    <option value="CONTRATA">Buscan personal</option>
-                    <option value="OFRECE">Se ofrecen</option>
-                </select>
-            </div>
-            <div>
                 <label>Ubicación</label>
-                <input type="text" id="filtroUbicacion" placeholder="Ej: Centro, Belgrano">
+                <input type="text" id="filtroUbicacion" placeholder="Ej: Centro">
             </div>
-            <div>
+            <div class="solo-empleos">
                 <label>Sueldo mínimo</label>
                 <input type="number" id="filtroSueldoMin" placeholder="Ej: 200000">
             </div>
-            <div>
+            <div class="solo-empleos">
                 <label>Sueldo máximo</label>
                 <input type="number" id="filtroSueldoMax" placeholder="Ej: 800000">
             </div>
@@ -94,12 +96,13 @@
     <!-- Grid de ofertas -->
     <main class="main">
         <div class="section-title">
-            Avisos disponibles
+            <span id="tituloSeccion">Empleos disponibles</span>
             <span class="count-badge" id="countBadge">cargando...</span>
+            <button class="btn-publicar-seccion" id="btnPublicarSeccion" onclick="publicarEnSeccion()">Publicar un empleo</button>
         </div>
         <div id="resultados" class="ofertas-grid">
             <div class="empty-state">
-                <p>Buscando vacantes...</p>
+                <p>Cargando avisos...</p>
             </div>
         </div>
     </main>

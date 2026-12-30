@@ -23,6 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = localStorage.getItem('usuarioId');
     const nombre = localStorage.getItem('usuarioNombre');
     document.getElementById('nombreEmpresa').innerText = nombre || '—';
+    const tipo = new URLSearchParams(window.location.search).get('tipo');
+    if (tipo === 'OFRECE') document.getElementById('tipoAviso').value = tipo;
+    cambiarTipoAviso();
     cargarEstadisticas(id);
     cargarMisEmpleos(id);
 });
@@ -46,7 +49,7 @@ function cambiarTipoAviso() {
     const ofrece = document.getElementById('tipoAviso').value === 'OFRECE';
     document.getElementById('labelTitulo').innerText = ofrece ? 'Qué trabajo hacés' : 'Puesto o trabajo';
     document.getElementById('titulo').placeholder = ofrece
-        ? 'Ej: Albañil con experiencia' : 'Ej: Mozo/a para eventos';
+        ? 'Ej: Parquero, gasista, albañil' : 'Ej: Mozo/a para eventos';
     document.getElementById('descripcion').placeholder = ofrece
         ? 'Contá tu experiencia, qué hacés y tu disponibilidad...'
         : 'Describí las tareas, horarios y qué buscás en el candidato...';
@@ -209,14 +212,14 @@ function renderTabla() {
         return `<tr>
             <td>
                 <div class="td-titulo">${escHtml(e.titulo)}</div>
-                ${fecha ? `<div class="td-fecha">Publicado: ${fecha}</div>` : ''}
+                <div class="td-fecha">${e.tipoAviso === 'OFRECE' ? 'Servicio' : 'Empleo'}${fecha ? ` · Publicado: ${fecha}` : ''}</div>
             </td>
             <td class="td-ubicacion">${escHtml(e.ubicacion || '—')}</td>
             <td>${sueldo}</td>
             <td>
-                <button class="btn-accion btn-azul" onclick="verCandidatos(${e.id},'${escHtml(e.titulo)}')">
+                ${e.tipoAviso === 'OFRECE' ? '—' : `<button class="btn-accion btn-azul" onclick="verCandidatos(${e.id},'${escHtml(e.titulo)}')">
                     <i data-lucide="users" style="width:13px"></i> ${e.cantidadPostulantes || 0}
-                </button>
+                </button>`}
                 ${nuevos}
             </td>
             <td>${badge}</td>
